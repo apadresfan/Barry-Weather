@@ -564,7 +564,55 @@ function setupError(text) {
   box.hidden = !text;
 }
 
+function detectLocation() {
+  var btn = $("detectBtn");
+  if (!navigator.geolocation) {
+    setupError("This browser can't detect location — type your town instead.");
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = "◎ Finding you…";
+  setupError("");
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    var lat = pos.coords.latitude, lon = pos.coords.longitude;
+    // Elevation for these exact coordinates (meters), plus a place name.
+    var elevP = fetch("https://api.open-meteo.com/v1/elevation?latitude=" + lat +
+      "&longitude=" + lon).then(function (r) { return r.json(); })
+      .then(function (d) { return d && d.elevation && d.elevation[0]; })
+      .catch(function () { return null; });
+    var nameP = fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
+      lat + "&longitude=" + lon + "&localityLanguage=en")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        return {
+          name: (d && (d.city || d.locality)) || "My location",
+          admin: [d && d.principalSubdivision, d && d.countryName].filter(Boolean).join(", ")
+        };
+      }).catch(function () { return { name: "My location", admin: "" }; });
+    Promise.all([elevP, nameP]).then(function (vals) {
+      var elevM = vals[0], place = vals[1];
+      state.setupDraft = { name: place.name, admin: place.admin, lat: lat, lon: lon };
+      $("placeSearch").value = place.name;
+      $("placeResults").innerHTML = "";
+      if (elevM != null) $("elevationFt").value = Math.round(elevM / FT_TO_M);
+      showChosenPlace();
+      btn.disabled = false;
+      btn.textContent = "◎ Detect my location";
+      if (elevM == null) {
+        setupError("Found you — now enter your elevation in feet.");
+      }
+    });
+  }, function (err) {
+    btn.disabled = false;
+    btn.textContent = "◎ Detect my location";
+    setupError(err && err.code === 1
+      ? "Location permission was denied — allow it in your browser settings, or type your town instead."
+      : "Couldn't detect your location — type your town instead.");
+  }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+}
+
 function initSetup() {
+  $("detectBtn").addEventListener("click", detectLocation);
   $("placeSearch").addEventListener("input", function (e) {
     var query = e.target.value.trim();
     clearTimeout(searchTimer);

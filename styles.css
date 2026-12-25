@@ -216,6 +216,20 @@ body {
 .card h1, .card h2 { margin: 0 0 10px; font-size: 1.45rem; font-weight: 900; }
 .card p { font-size: 1.05rem; line-height: 1.45; }
 .setup-note { color: var(--muted); }
+.detect-btn {
+  display: block; width: 100%;
+  border: none; border-radius: 16px;
+  margin-top: 16px; padding: 16px;
+  background: var(--blue); color: #fff;
+  font-size: 1.2rem; font-weight: 900;
+  cursor: pointer;
+}
+.detect-btn:active { transform: scale(0.99); }
+.detect-btn[disabled] { opacity: 0.65; }
+.setup-or {
+  text-align: center; color: var(--muted);
+  font-weight: 800; margin-top: 14px;
+}
 .field-label {
   display: block;
   font-weight: 900; font-size: 1.05rem;
