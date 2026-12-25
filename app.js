@@ -606,7 +606,7 @@ function detectLocation() {
     btn.disabled = false;
     btn.textContent = "◎ Detect my location";
     setupError(err && err.code === 1
-      ? "Location permission was denied — allow it in your browser settings, or type your town instead."
+      ? "Location is blocked for this site. In Safari tap aA in the address bar → Website Settings → Location → Allow, then tap Detect again. Or type your town instead."
       : "Couldn't detect your location — type your town instead.");
   }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
 }
@@ -730,7 +730,7 @@ function init() {
   }
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function () { /* shell still works */ });
+    navigator.serviceWorker.register("sw.js?v=3").catch(function () { /* shell still works */ });
   }
 }
 
