@@ -318,40 +318,15 @@ body {
   .hero-video { transition: none; }
 }
 
-/* ---------- home (Main) fits one screen, no scrolling ---------- */
-.page:has(#mainView:not([hidden])) {
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  padding: 10px 14px 10px;
-}
+/* ---------- home (Main): Barry original size, boxes as-is, page may scroll ---------- */
 .page:has(#mainView:not([hidden])) .topbar { padding: 0 2px 8px; }
 .page:has(#mainView:not([hidden])) .place-name { font-size: 1.25rem; }
 .page:has(#mainView:not([hidden])) .icon-btn { width: 40px; height: 40px; }
-.page:has(#mainView:not([hidden])) .hero {
-  flex: none;
-  aspect-ratio: auto;
-  height: 29dvh;
-}
-.page:has(#mainView:not([hidden])) .hero { background: radial-gradient(120% 140% at 50% 0%, #24365f 0%, #0d1730 70%); }
-.page:has(#mainView:not([hidden])) .hero-media { object-fit: contain; object-position: center; }
-.page:has(#mainView:not([hidden])) .nameplate {
-  bottom: 10px; font-size: 1.25rem; padding: 4px 26px;
-}
 .page:has(#mainView:not([hidden])) .tabs { margin: 10px 0 0; }
 .page:has(#mainView:not([hidden])) .tab { padding: 10px 4px; }
 .page:has(#mainView:not([hidden])) .status-bar { margin-top: 8px; padding: 7px 12px; }
-.page:has(#mainView:not([hidden])) #mainView {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
 .page:has(#mainView:not([hidden])) .squares {
-  flex: 1;
-  min-height: 0;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: clamp(145px, 18dvh, 175px) clamp(145px, 18dvh, 175px);
   gap: 10px;
   margin-top: 10px;
 }
@@ -364,5 +339,3 @@ body {
 .page:has(#mainView:not([hidden])) .next12 { padding-bottom: 2px; }
 .page:has(#mainView:not([hidden])) .hour-chip { padding: 8px 12px; }
 .page:has(#mainView:not([hidden])) .hour-chip .chip-temp { font-size: 1.4rem; margin: 2px 0; }
-.page:has(#mainView:not([hidden])) .footer,
-.page:has(#mainView:not([hidden])) .install-card { display: none; }
