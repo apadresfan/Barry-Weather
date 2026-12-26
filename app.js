@@ -352,7 +352,8 @@ function normalizeMetNorway(series, elevationM) {
 
 /* ---------------- rendering ---------------- */
 function squareHtml(kind, label, bigHtml, subHtml) {
-  return '<div class="square sq-' + kind + '">' +
+  return '<div class="square sq-' + kind + '" data-metric="' + kind +
+    '" role="button" tabindex="0" aria-label="' + label + ' — tap for last 7 days">' +
     '<div class="label">' + label + "</div>" +
     '<div class="big">' + bigHtml + "</div>" +
     (subHtml ? '<div class="sub">' + subHtml + "</div>" : "") +
@@ -701,11 +702,146 @@ function initInstall() {
   });
 }
 
+
+/* ---------------- box history: last 7 days ---------------- */
+var HISTORY_META = {
+  temp:     { title: "Temperature — last 7 days", color: "#e63946", unit: "°",
+              fmt: function (v) { return fmtTemp(v); } },
+  wind:     { title: "Wind — last 7 days", color: "#5b8cff", unit: " mph",
+              fmt: function (v) { return round(v) + " mph"; } },
+  chill:    { title: "Wind chill — last 7 days", color: "#38bdf8", unit: "°",
+              fmt: function (v) { return fmtTemp(v); } },
+  pressure: { title: "Air pressure — last 7 days", color: "#ffd60a", unit: " inHg",
+              fmt: function (v) { return fmtPressure(v) + " inHg"; } }
+};
+var historyCache = { signature: null, data: null };
+
+function fetchHistory(settings) {
+  var sig = settingsSignature(settings);
+  if (historyCache.signature === sig && historyCache.data) {
+    return Promise.resolve(historyCache.data);
+  }
+  var elevationM = Math.round(settings.elevationFt * FT_TO_M);
+  var url = "https://api.open-meteo.com/v1/forecast" +
+    "?latitude=" + settings.lat + "&longitude=" + settings.lon +
+    "&elevation=" + elevationM +
+    "&hourly=temperature_2m,apparent_temperature,wind_speed_10m,surface_pressure" +
+    "&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto" +
+    "&past_days=7&forecast_days=1";
+  return fetch(url).then(function (res) {
+    if (!res.ok) throw new Error("Open-Meteo " + res.status);
+    return res.json();
+  }).then(function (data) {
+    if (!data || !data.hourly || !data.hourly.time) throw new Error("bad history data");
+    var h = data.hourly;
+    var now = new Date();
+    var rows = [];
+    for (var i = 0; i < h.time.length; i++) {
+      var t = new Date(h.time[i]);
+      if (t > now) break;
+      rows.push({
+        time: h.time[i],
+        temp: h.temperature_2m[i],
+        chill: h.apparent_temperature[i],
+        wind: h.wind_speed_10m[i],
+        pressure: h.surface_pressure[i] == null ? null : h.surface_pressure[i] * HPA_TO_INHG
+      });
+    }
+    historyCache = { signature: sig, data: rows };
+    return rows;
+  });
+}
+
+function historyChartSvg(rows, metric, meta) {
+  var vals = rows.map(function (r) { return r[metric]; })
+    .filter(function (v) { return v != null && !isNaN(v); });
+  if (!vals.length) return "";
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  if (max - min < 1) { max += 0.5; min -= 0.5; }
+  var W = 640, H = 240, pad = 14;
+  var pts = [];
+  rows.forEach(function (r, i) {
+    var v = r[metric];
+    if (v == null || isNaN(v)) return;
+    var x = pad + (W - pad * 2) * i / Math.max(1, rows.length - 1);
+    var y = pad + (H - pad * 2) * (1 - (v - min) / (max - min));
+    pts.push(x.toFixed(1) + "," + y.toFixed(1));
+  });
+  return '<svg class="history-chart" viewBox="0 0 ' + W + " " + H +
+    '" preserveAspectRatio="none" aria-hidden="true">' +
+    '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + meta.color +
+    '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+    '<div class="history-range"><span>Low ' + esc(meta.fmt(min)) +
+    "</span><span>High " + esc(meta.fmt(max)) + "</span></div>";
+}
+
+function renderHistory(metric, rows) {
+  var meta = HISTORY_META[metric];
+  $("historyTitle").textContent = meta.title;
+  var byDay = {};
+  var order = [];
+  rows.forEach(function (r) {
+    var day = r.time.slice(0, 10);
+    if (!byDay[day]) { byDay[day] = []; order.push(day); }
+    if (r[metric] != null && !isNaN(r[metric])) byDay[day].push(r[metric]);
+  });
+  var dayRows = order.slice(-7).map(function (day) {
+    var vals = byDay[day];
+    if (!vals.length) return "";
+    var lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    var avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    var detail = metric === "wind"
+      ? "avg " + esc(meta.fmt(avg)) + " · strongest " + esc(meta.fmt(hi))
+      : esc(meta.fmt(lo)) + " – " + esc(meta.fmt(hi));
+    return '<div class="history-day"><span>' + esc(daySubLabel(day)) +
+      "</span><strong>" + detail + "</strong></div>";
+  }).join("");
+  $("historyBody").innerHTML = historyChartSvg(rows, metric, meta) +
+    '<div class="history-days">' + dayRows + "</div>" +
+    '<p class="history-note">Hour by hour at ' +
+    Math.round(state.settings.elevationFt).toLocaleString() +
+    " ft, from Open-Meteo. Pressure is at your elevation.</p>";
+}
+
+function openHistory(metric) {
+  if (!state.settings || !HISTORY_META[metric]) return;
+  $("historyTitle").textContent = HISTORY_META[metric].title;
+  $("historyBody").innerHTML = '<p class="history-note">Barry is looking back over the week…</p>';
+  $("historyOverlay").hidden = false;
+  fetchHistory(state.settings).then(function (rows) {
+    if (!$("historyOverlay").hidden) renderHistory(metric, rows);
+  }).catch(function () {
+    $("historyBody").innerHTML =
+      '<p class="history-note">Barry couldn\'t reach the history right now. Check your connection and tap the box again.</p>';
+  });
+}
+function closeHistory() { $("historyOverlay").hidden = true; }
+
+function initHistory() {
+  document.addEventListener("click", function (e) {
+    var sq = e.target.closest ? e.target.closest(".square[data-metric]") : null;
+    if (sq) openHistory(sq.dataset.metric);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeHistory();
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList &&
+        e.target.classList.contains("square")) {
+      e.preventDefault();
+      openHistory(e.target.dataset.metric);
+    }
+  });
+  $("historyClose").addEventListener("click", closeHistory);
+  $("historyOverlay").addEventListener("click", function (e) {
+    if (e.target === $("historyOverlay")) closeHistory();
+  });
+}
+
 /* ---------------- boot ---------------- */
 function init() {
   initBarry();
   initSetup();
   initInstall();
+  initHistory();
   document.querySelectorAll(".tab").forEach(function (tab) {
     tab.addEventListener("click", function () { showView(tab.dataset.view); });
   });
@@ -730,7 +866,7 @@ function init() {
   }
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=17").catch(function () { /* shell still works */ });
+    navigator.serviceWorker.register("sw.js?v=18").catch(function () { /* shell still works */ });
   }
 }
 
