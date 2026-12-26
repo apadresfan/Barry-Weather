@@ -330,3 +330,29 @@ body {
 .page:has(#mainView:not([hidden])) .next12 { padding-bottom: 2px; }
 .page:has(#mainView:not([hidden])) .hour-chip { padding: 8px 12px; }
 .page:has(#mainView:not([hidden])) .hour-chip .chip-temp { font-size: 1.4rem; margin: 2px 0; }
+
+/* ---------- Barry stationary: boxes scroll in front of him ---------- */
+/* Barry's picture is fixed in place behind everything; the page
+   content scrolls over him. Areas outside the boxes are transparent
+   so he shows through the gaps. Boxes themselves unchanged. */
+.hero {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(532px, calc(100vw - 28px));
+  z-index: 0;
+}
+.page {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+/* Reserve the space Barry used to take in the flow, so the first
+   screen looks the same and the tabs/boxes start below him. */
+.tabs { margin-top: calc(min(532px, 100vw - 28px) + 10px); }
+#setupView { margin-top: calc(min(532px, 100vw - 28px) + 16px); }
+/* Loose text scrolling over Barry stays readable. */
+.topbar, .tonight-low, .section-title, .day-heading, .footer {
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9);
+}
