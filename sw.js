@@ -1,7 +1,7 @@
 /* Barry Weather service worker: caches the app shell so Barry opens
    instantly and works on a weak connection. Weather data itself is
    always fetched live (and cached by the page in localStorage). */
-var CACHE = "barry-weather-v8";
+var CACHE = "barry-weather-v9";
 var SHELL = [
   "./",
   "index.html",

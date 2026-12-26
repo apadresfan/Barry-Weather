@@ -110,8 +110,9 @@ body {
 .squares {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 14px;
+  gap: 10px;
+  margin: 14px auto 0;
+  max-width: 84%;
 }
 .square {
   border-radius: var(--radius);
@@ -130,7 +131,7 @@ body {
   opacity: 0.92;
 }
 .square .big {
-  font-size: clamp(2.6rem, 13vw, 3.9rem);
+  font-size: clamp(2.2rem, 11vw, 3.3rem);
   font-weight: 900; line-height: 1.05;
   margin: 4px 0;
   white-space: nowrap;
