@@ -1,7 +1,7 @@
 /* Barry Weather service worker: caches the app shell so Barry opens
    instantly and works on a weak connection. Weather data itself is
    always fetched live (and cached by the page in localStorage). */
-var CACHE = "barry-weather-v13";
+var CACHE = "barry-weather-v14";
 var SHELL = [
   "./",
   "index.html",
@@ -49,8 +49,11 @@ self.addEventListener("fetch", function (event) {
         }
         return res;
       }).catch(function () { return cached; });
-      // Shell files: cache first (instant), refresh in the background.
-      return cached || network;
+      // App shell (page/styles/scripts): network first so updates show
+      // on reload, cache only as offline fallback. Big Barry asset
+      // chunks never change: cache first for those.
+      if (/barry-assets/.test(url.pathname)) return cached || network;
+      return network.then(function (res) { return res || cached; });
     })
   );
 });
