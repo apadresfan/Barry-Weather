@@ -111,12 +111,11 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin: 14px auto 0;
-  max-width: 74%;
+  margin-top: 14px;
 }
 .square {
   border-radius: var(--radius);
-  aspect-ratio: 1 / 0.66;
+  height: clamp(84px, 23vw, 96px);
   padding: 8px;
   display: flex;
   flex-direction: column;
