@@ -356,3 +356,10 @@ body {
 .topbar, .tonight-low, .section-title, .day-heading, .footer {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85), 0 0 2px rgba(0, 0, 0, 0.9);
 }
+/* Scrolling content must paint IN FRONT of fixed Barry: positioned
+   hero otherwise covers non-positioned boxes. */
+.topbar, .tabs, .status-bar, #setupView, #mainView, #hourlyView,
+#forecastView, #errorView, #installCard, .footer {
+  position: relative;
+  z-index: 2;
+}
