@@ -730,7 +730,7 @@ function init() {
   }
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js?v=3").catch(function () { /* shell still works */ });
+    navigator.serviceWorker.register("sw.js?v=4").catch(function () { /* shell still works */ });
   }
 }
 
