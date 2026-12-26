@@ -112,12 +112,12 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin: 14px auto 0;
-  max-width: 84%;
+  max-width: 74%;
 }
 .square {
   border-radius: var(--radius);
   aspect-ratio: 1 / 1;
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -131,12 +131,12 @@ body {
   opacity: 0.92;
 }
 .square .big {
-  font-size: clamp(2.2rem, 11vw, 3.3rem);
+  font-size: clamp(1.9rem, 9.8vw, 2.9rem);
   font-weight: 900; line-height: 1.05;
   margin: 4px 0;
   white-space: nowrap;
 }
-.square .big .unit { font-size: 0.42em; font-weight: 800; }
+.square .big .unit { font-size: 0.36em; font-weight: 800; }
 .square .sub { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
 .sq-temp { background: var(--red); color: var(--white); }
 .sq-wind { background: var(--blue); color: var(--white); }
